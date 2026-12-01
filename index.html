@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>The Weather Archive</title>
+    <style>
+        html, body, form {
+            height: 100%;
+            margin: 0;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            justify-items: center;
+            align-content: center;
+        }
+        .input-field {
+            width: 20rem;
+        }
+    </style>
+  </head>
+  <body>
+    <form action="./topic">
+        <h1>The Weather Archive</h1>
+        <input class="input-field" type="text" />
+        <input type="submit" value="Search" />
+    </form>
+  </body>
+</html>

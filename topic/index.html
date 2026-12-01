@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>The Weather Archive - Topic A</title>
+    <style>
+        html, body {
+            margin: 0;
+        }
+        .home-link {
+            margin: 1rem;
+            box-sizing: border-box;
+        }
+        .stack {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+            justify-items: center;
+            align-content: center;
+        }
+        .input-field {
+            width: 20rem;
+        }
+        .control-element {
+            display: flex;
+            gap: .5rem;
+        }
+        video {
+            max-width: 40rem;
+        }
+    </style>
+  </head>
+  <body>
+    <a href="../"><p class="home-link">The Weather Archive</p></a>
+    <div class="stack">
+        <h1>Topic A</h1>
+        <video controls src="../video.webm" alt="Timeline video of weather in Topic"></video>
+        <img src="../plot.png" alt="Weather plot of weather in Topic" />
+        <div class="control-element">
+            <output>2026-01-01</output>
+            <input type="date" oninput="this.previousElementSibling.value = this.value"/>
+            <div style="width:4rem;"></div>
+            <input type="range" min="0" max="23" step="1" oninput="this.nextElementSibling.value = this.value" />
+            <output>10</output>
+        </div>
+    </div>
+  </body>
+</html>
