@@ -1,28 +1,28 @@
 # Introduction and Goals {#section-introduction-and-goals}
 
-## Requirements Overview {#_requirements_overview}
+## Requirements Overview {#\_requirements_overview}
 
-## Quality Goals {#_quality_goals}
+## Quality Goals {#\_quality_goals}
 
-## Stakeholders {#_stakeholders}
+## Stakeholders {#\_stakeholders}
 
 +--------------+---------------------------+---------------------------+
-| Role/Name    | Contact                   | Expectations              |
+| Role/Name | Contact | Expectations |
 +==============+===========================+===========================+
-| *\<Role-1\>* | *\<Contact-1\>*           | *\<Expectation-1\>*       |
+| _\<Role-1\>_ | _\<Contact-1\>_ | _\<Expectation-1\>_ |
 +--------------+---------------------------+---------------------------+
-| *\<Role-2\>* | *\<Contact-2\>*           | *\<Expectation-2\>*       |
+| _\<Role-2\>_ | _\<Contact-2\>_ | _\<Expectation-2\>_ |
 +--------------+---------------------------+---------------------------+
 
 # Context and Scope {#section-context-and-scope}
 
-## Business Context {#_business_context}
+## Business Context {#\_business_context}
 
 **\<Diagram or Table\>**
 
 **\<optionally: Explanation of external domain interfaces\>**
 
-## Technical Context {#_technical_context}
+## Technical Context {#\_technical_context}
 
 **\<Diagram or Table\>**
 
@@ -34,78 +34,118 @@
 
 # Building Block View {#section-building-block-view}
 
-## Whitebox Overall System {#_whitebox_overall_system}
+## Whitebox Overall System {#\_whitebox_overall_system}
 
-***\<Overview Diagram\>***
+```mermaid
+
+architecture-beta
+  group aws(cloud)[AWS]
+
+    service frontend(internet)[Frontend] in aws
+    service api(logos:aws-lambda)[ApiService] in aws
+    service picture(logos:aws-lambda)[PictureService] in aws
+    service video(logos:aws-lambda)[VideoService] in aws
+    service s3uncompressed(logos:aws-s3)[UncompressedS3] in aws
+    service s3compressed(logos:aws-s3)[CompressedS3] in aws
+    service s3video(logos:aws-s3)[VideoS3] in aws
+    service postgresdb(logos:aws-rds)[MetadataDB] in aws
+    junction junctioncenter in aws
+
+  group rediscloud(cloud)[REDIS Cloud]
+    service redis(logos:redis)[Cache] in rediscloud
+
+  service webcam1(mdi:webcam)[Webcams]
+  service user(mdi:user)[User]
+
+
+  frontend:R--> L:api
+  api:B -- T:junctioncenter
+  junctioncenter:L --> R:s3uncompressed
+  junctioncenter:R --> L:postgresdb 
+  junctioncenter:B --> T:s3video
+
+  picture:R <-- L:s3uncompressed
+  picture:B --> T:s3compressed
+
+  video:L --> R:s3compressed
+  video:R --> L:s3video
+
+  api:R --> L:redis
+
+  webcam1:B --> T:api
+  user:B --> T:frontend
+  
+
+```
 
 Motivation
 
-:   *\<text explanation\>*
+: _\<text explanation\>_
 
 Contained Building Blocks
 
-:   *\<Description of contained building block (black boxes)\>*
+: _\<Description of contained building block (black boxes)\>_
 
 Important Interfaces
 
-:   *\<Description of important interfaces\>*
+: _\<Description of important interfaces\>_
 
-### \<Name black box 1\> {#_name_black_box_1}
+### \<Name black box 1\> {#\_name_black_box_1}
 
-*\<Purpose/Responsibility\>*
+_\<Purpose/Responsibility\>_
 
-*\<Interface(s)\>*
+_\<Interface(s)\>_
 
-*\<(Optional) Quality/Performance Characteristics\>*
+_\<(Optional) Quality/Performance Characteristics\>_
 
-*\<(Optional) Directory/File Location\>*
+_\<(Optional) Directory/File Location\>_
 
-*\<(Optional) Fulfilled Requirements\>*
+_\<(Optional) Fulfilled Requirements\>_
 
-*\<(optional) Open Issues/Problems/Risks\>*
+_\<(optional) Open Issues/Problems/Risks\>_
 
-### \<Name black box 2\> {#_name_black_box_2}
+### \<Name black box 2\> {#\_name_black_box_2}
 
-*\<black box template\>*
+_\<black box template\>_
 
-### \<Name black box n\> {#_name_black_box_n}
+### \<Name black box n\> {#\_name_black_box_n}
 
-*\<black box template\>*
+_\<black box template\>_
 
-### \<Name interface 1\> {#_name_interface_1}
-
-...​
-
-### \<Name interface m\> {#_name_interface_m}
-
-## Level 2 {#_level_2}
-
-### White Box *\<building block 1\>* {#_white_box_building_block_1}
-
-*\<white box template\>*
-
-### White Box *\<building block 2\>* {#_white_box_building_block_2}
-
-*\<white box template\>*
+### \<Name interface 1\> {#\_name_interface_1}
 
 ...​
 
-### White Box *\<building block m\>* {#_white_box_building_block_m}
+### \<Name interface m\> {#\_name_interface_m}
 
-*\<white box template\>*
+## Level 2 {#\_level_2}
 
-## Level 3 {#_level_3}
+### White Box _\<building block 1\>_ {#\_white_box_building_block_1}
 
-### White Box \<\_building block x.1\_\> {#_white_box_building_block_x_1}
+_\<white box template\>_
 
-*\<white box template\>*
+### White Box _\<building block 2\>_ {#\_white_box_building_block_2}
 
-### White Box \<\_building block x.2\_\> {#_white_box_building_block_x_2}
+_\<white box template\>_
 
-*\<white box template\>*
+...​
 
-### White Box \<\_building block y.1\_\> {#_white_box_building_block_y_1}
+### White Box _\<building block m\>_ {#\_white_box_building_block_m}
 
-*\<white box template\>*
+_\<white box template\>_
+
+## Level 3 {#\_level_3}
+
+### White Box \<\_building block x.1\_\> {#\_white_box_building_block_x_1}
+
+_\<white box template\>_
+
+### White Box \<\_building block x.2\_\> {#\_white_box_building_block_x_2}
+
+_\<white box template\>_
+
+### White Box \<\_building block y.1\_\> {#\_white_box_building_block_y_1}
+
+_\<white box template\>_
 
 # Architecture Decisions {#section-design-decisions}
