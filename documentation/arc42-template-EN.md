@@ -62,8 +62,7 @@ architecture-beta
     service api(logos:aws-lambda)[ApiService] in aws
     service picture(logos:aws-lambda)[PictureService] in aws
     service video(logos:aws-lambda)[VideoService] in aws
-    service s3uncompressed(logos:aws-s3)[UncompressedS3] in aws
-    service s3compressed(logos:aws-s3)[CompressedS3] in aws
+    service s3image(logos:aws-s3)[ImageS3] in aws
     service s3video(logos:aws-s3)[VideoS3] in aws
     service postgresdb(logos:aws-rds)[MetadataDB] in aws
     junction junctioncenter in aws
@@ -77,14 +76,13 @@ architecture-beta
 
   frontend:R--> L:api
   api:B -- T:junctioncenter
-  junctioncenter:L --> R:s3uncompressed
+  junctioncenter:L --> R:s3image
   junctioncenter:R --> L:postgresdb
   junctioncenter:B --> T:s3video
 
-  picture:R <-- L:s3uncompressed
-  picture:B --> T:s3compressed
+  picture:R <--> L:s3image
 
-  video:L --> R:s3compressed
+  video:T --> B:s3image
   video:R --> L:s3video
 
   api:R --> L:redis
