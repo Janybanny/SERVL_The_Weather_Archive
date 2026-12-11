@@ -164,11 +164,16 @@ architecture-beta
 | :-------------- | :--------------------------------------------------------------------------- |
 | Search Page     | Allows users to autocomplete topics and forwards to the relevant topic pages |
 | Topic Page      | Allows users to view the data for a topic                                    |
+| User            | User using the frontend                                                      |
+| ApiService      | Allows the frontend to fetch data and autocomplete                           |
 
-| Interface   | Description                                                                             |
-| :---------- | :-------------------------------------------------------------------------------------- |
-| Date Picker | Loads the data for that specific date on the relevant topic                             |
-| Time Slider | Forwards the video to the relevant timestamp and updates the plot to the time specified |
+| Interface    | Description                                                                             |
+| :----------- | :-------------------------------------------------------------------------------------- |
+| Date Picker  | Loads the data for that specific date on the relevant topic                             |
+| Time Slider  | Forwards the video to the relevant timestamp and updates the plot to the time specified |
+| AutoComplete | Allows the frontend to get autocomplete suggestions                                     |
+| FetchVideo   | Allows the frontend to fetch videos from the ApiService                                 |
+| FetchData    | Allows the frontend to fetch data from the ApiService                                   |
 
 ### White Box ApiService
 
