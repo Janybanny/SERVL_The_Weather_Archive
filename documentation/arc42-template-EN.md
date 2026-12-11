@@ -1,9 +1,9 @@
 ---
 date: November 2026
-title: "![arc42](images/arc42-logo.svg) Template"
+title: '![arc42](images/arc42-logo.svg) Template'
 ---
 
-# 
+#
 
 **About arc42**
 
@@ -24,9 +24,9 @@ contributors. See <https://arc42.org>.
 ## Stakeholders
 
 | Role/Name    | Contact         | Expectations        |
-|--------------|-----------------|---------------------|
-| *\<Role-1\>* | *\<Contact-1\>* | *\<Expectation-1\>* |
-| *\<Role-2\>* | *\<Contact-2\>* | *\<Expectation-2\>* |
+| ------------ | --------------- | ------------------- |
+| _\<Role-1\>_ | _\<Contact-1\>_ | _\<Expectation-1\>_ |
+| _\<Role-2\>_ | _\<Contact-2\>_ | _\<Expectation-2\>_ |
 
 # Architecture Constraints
 
@@ -77,7 +77,7 @@ architecture-beta
   frontend:R--> L:api
   api:B -- T:junctioncenter
   junctioncenter:L --> R:s3uncompressed
-  junctioncenter:R --> L:postgresdb 
+  junctioncenter:R --> L:postgresdb
   junctioncenter:B --> T:s3video
 
   picture:R <-- L:s3uncompressed
@@ -90,42 +90,54 @@ architecture-beta
 
   webcam1:B --> T:api
   user:B --> T:frontend
-  
+
 
 ```
 
-
+| Baustein (Name im Diagramm) | Typ / Technologie | Verantwortung & Beschreibung |
+| :--- | :--- | :--- |
+| **User** | Externer Akteur | Endnutzer, der über einen Webbrowser auf das Wetterarchiv zugreift, nach Städten  sucht sowie Videos und Wetter-Plots für bestimmte Tage/Stunden einsieht. |
+| **Webcams** | Externes System | Kameras in Städten, die alle 5 Minuten Bilder und Wetter-Metadaten (Temperatur, Luftfeuchtigkeit, Luftdruck, Zeitstempel) via REST-API senden. |
+| **Frontend** | Web-Applikation (HTML, JS, CSS auf AWS) | Stellt die Benutzeroberfläche bereit: Startseite mit Suche und Autocomplete-Auswahl sowie Detailansicht mit Video-Player, Wetterdaten-Plot, Date-Picker und Stunden-Slider. |
+| **ApiService** | AWS Lambda (inkl. API Gateway) | Zentrale REST-Schnittstelle: Authentifiziert Webcams (API-Key), nimmt Bilder und Metadaten entgegen, prüft vor DB-Zugriffen den Redis-Cache und liefert Topics, Metadaten sowie Video-Links an das Frontend. |
+| **PictureService** | AWS Lambda (Event-gesteuert) | Verarbeitet neu hochgeladene Rohbilder asynchron, komprimiert/skaliert sie auf eine kleinere Dateigröße und speichert das Ergebnis im komprimierten Bucket. |
+| **VideoService** | AWS Lambda (Zeitgesteuert / EventBridge) | Läuft periodisch nach Zeitplan, liest noch nicht verarbeitete Bilder/Metadaten aus, rendert daraus ein browsertaugliches Video pro Zeitraum/Topic und legt es ab. |
+| **UncompressedS3** | AWS S3 Bucket | Objektspeicher für die ursprünglichen, hochauflösenden Rohbilder, die von den Webcams über den `ApiService` hochgeladen werden. |
+| **CompressedS3** | AWS S3 Bucket | Objektspeicher für die vom `PictureService` komprimierten Bilder, die anschließend als Grundlage für das Video-Rendering dienen. |
+| **VideoS3** | AWS S3 Bucket | Objektspeicher für die fertigen, gerenderten Zeitraffer-Videos, auf die der `ApiService` für die Auslieferung an das Frontend zugreift. |
+| **MetadataDB** | AWS RDS (PostgreSQL) | Relationale Datenbank zur Speicherung aller Metadaten (Wetterwerte, Zeitstempel, Topics/Städte, Speicherpfade der Bilder/Videos sowie Verarbeitungsstatus). |
+| **Cache** | Redis Cloud (Redis) | In-Memory-Cache zur Zwischenspeicherung häufig abgefragter Ergebnisse (Topics und Zeitfenster), um Zugriffe auf die `MetadataDB` zu reduzieren und Antwortzeiten zu beschleunigen. |
 
 Motivation  
-*\<text explanation\>*
+_\<text explanation\>_
 
 Contained Building Blocks  
-*\<Description of contained building block (black boxes)\>*
+_\<Description of contained building block (black boxes)\>_
 
 Important Interfaces  
-*\<Description of important interfaces\>*
+_\<Description of important interfaces\>_
 
 ### \<Name black box 1\>
 
-*\<Purpose/Responsibility\>*
+_\<Purpose/Responsibility\>_
 
-*\<Interface(s)\>*
+_\<Interface(s)\>_
 
-*\<(Optional) Quality/Performance Characteristics\>*
+_\<(Optional) Quality/Performance Characteristics\>_
 
-*\<(Optional) Directory/File Location\>*
+_\<(Optional) Directory/File Location\>_
 
-*\<(Optional) Fulfilled Requirements\>*
+_\<(Optional) Fulfilled Requirements\>_
 
-*\<(optional) Open Issues/Problems/Risks\>*
+_\<(optional) Open Issues/Problems/Risks\>_
 
 ### \<Name black box 2\>
 
-*\<black box template\>*
+_\<black box template\>_
 
 ### \<Name black box n\>
 
-*\<black box template\>*
+_\<black box template\>_
 
 ### \<Name interface 1\>
 
@@ -135,42 +147,42 @@ Important Interfaces
 
 ## Level 2
 
-### White Box *\<building block 1\>*
+### White Box _\<building block 1\>_
 
-*\<white box template\>*
+_\<white box template\>_
 
-### White Box *\<building block 2\>*
+### White Box _\<building block 2\>_
 
-*\<white box template\>*
+_\<white box template\>_
 
 …​
 
-### White Box *\<building block m\>*
+### White Box _\<building block m\>_
 
-*\<white box template\>*
+_\<white box template\>_
 
 ## Level 3
 
 ### White Box \<\_building block x.1\_\>
 
-*\<white box template\>*
+_\<white box template\>_
 
 ### White Box \<\_building block x.2\_\>
 
-*\<white box template\>*
+_\<white box template\>_
 
 ### White Box \<\_building block y.1\_\>
 
-*\<white box template\>*
+_\<white box template\>_
 
 # Runtime View
 
 ## \<Runtime Scenario 1\>
 
-- *\<insert runtime diagram or textual description of the scenario\>*
+- _\<insert runtime diagram or textual description of the scenario\>_
 
-- *\<insert description of the notable aspects of the interactions
-  between the building block instances depicted in this diagram.\>*
+- _\<insert description of the notable aspects of the interactions
+  between the building block instances depicted in this diagram.\>_
 
 ## \<Runtime Scenario 2\>
 
@@ -182,48 +194,48 @@ Important Interfaces
 
 ## Infrastructure Level 1
 
-***\<Overview Diagram\>***
+**_\<Overview Diagram\>_**
 
 Motivation  
-*\<explanation in text form\>*
+_\<explanation in text form\>_
 
 Quality and/or Performance Features  
-*\<explanation in text form\>*
+_\<explanation in text form\>_
 
 Mapping of Building Blocks to Infrastructure  
-*\<description of the mapping\>*
+_\<description of the mapping\>_
 
 ## Infrastructure Level 2
 
-### *\<Infrastructure Element 1\>*
+### _\<Infrastructure Element 1\>_
 
-*\<diagram + explanation\>*
+_\<diagram + explanation\>_
 
-### *\<Infrastructure Element 2\>*
+### _\<Infrastructure Element 2\>_
 
-*\<diagram + explanation\>*
+_\<diagram + explanation\>_
 
 …​
 
-### *\<Infrastructure Element n\>*
+### _\<Infrastructure Element n\>_
 
-*\<diagram + explanation\>*
+_\<diagram + explanation\>_
 
 # Cross-cutting Concepts
 
-## *\<Concept 1\>*
+## _\<Concept 1\>_
 
-*\<explanation\>*
+_\<explanation\>_
 
-## *\<Concept 2\>*
+## _\<Concept 2\>_
 
-*\<explanation\>*
+_\<explanation\>_
 
 …​
 
-## *\<Concept n\>*
+## _\<Concept n\>_
 
-*\<explanation\>*
+_\<explanation\>_
 
 # Architecture Decisions
 
@@ -238,6 +250,6 @@ Mapping of Building Blocks to Infrastructure
 # Glossary
 
 | Term         | Definition         |
-|--------------|--------------------|
-| *\<Term-1\>* | *\<definition-1\>* |
-| *\<Term-2\>* | *\<definition-2\>* |
+| ------------ | ------------------ |
+| _\<Term-1\>_ | _\<definition-1\>_ |
+| _\<Term-2\>_ | _\<definition-2\>_ |
