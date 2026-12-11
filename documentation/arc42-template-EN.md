@@ -108,72 +108,56 @@ architecture-beta
 | **MetadataDB** | AWS RDS (PostgreSQL) | Relationale Datenbank zur Speicherung aller Metadaten (Wetterwerte, Zeitstempel, Topics/Städte, Speicherpfade der Bilder/Videos sowie Verarbeitungsstatus). |
 | **Cache** | Redis Cloud (Redis) | In-Memory-Cache zur Zwischenspeicherung häufig abgefragter Ergebnisse (Topics und Zeitfenster), um Zugriffe auf die `MetadataDB` zu reduzieren und Antwortzeiten zu beschleunigen. |
 
-Motivation  
-_\<text explanation\>_
+Motivation
 
-Contained Building Blocks  
-_\<Description of contained building block (black boxes)\>_
+Contained Building Blocks
 
-Important Interfaces  
-_\<Description of important interfaces\>_
+Interfaces
 
-### \<Name black box 1\>
-
-_\<Purpose/Responsibility\>_
-
-_\<Interface(s)\>_
-
-_\<(Optional) Quality/Performance Characteristics\>_
-
-_\<(Optional) Directory/File Location\>_
-
-_\<(Optional) Fulfilled Requirements\>_
-
-_\<(optional) Open Issues/Problems/Risks\>_
-
-### \<Name black box 2\>
-
-_\<black box template\>_
-
-### \<Name black box n\>
-
-_\<black box template\>_
-
-### \<Name interface 1\>
-
-…​
-
-### \<Name interface m\>
 
 ## Level 2
 
-### White Box _\<building block 1\>_
+### White Box Frontend
 
-_\<white box template\>_
+Diagram
 
-### White Box _\<building block 2\>_
+Motivation
 
-_\<white box template\>_
+Contained Building Blocks
 
-…​
+Interfaces
 
-### White Box _\<building block m\>_
+### White Box ApiService
 
-_\<white box template\>_
+Diagram
 
-## Level 3
+Motivation
 
-### White Box \<\_building block x.1\_\>
+Contained Building Blocks
 
-_\<white box template\>_
+Interfaces
 
-### White Box \<\_building block x.2\_\>
+### White Box PictureService
 
-_\<white box template\>_
+Diagram
 
-### White Box \<\_building block y.1\_\>
+Motivation
 
-_\<white box template\>_
+Contained Building Blocks
+
+Interfaces
+
+### White Box VideoService
+
+Diagram
+
+Motivation
+
+Contained Building Blocks
+
+Interfaces
+
+
 
 # Runtime View
 
