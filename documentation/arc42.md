@@ -117,7 +117,7 @@ Interfaces
 
 The table below summarizes the key external and internal interfaces connecting the building blocks of The Weather Archive:
 
-| Interface                     | Source → Target                      | Protocol / Trigger     | Payload & Contract                                                  |
+| **Interface**                     | Source → Target                      | Protocol / Trigger     | Payload & Contract                                                  |
 | :---------------------------- | :----------------------------------- | :--------------------- | :------------------------------------------------------------------ |
 | **User UI Access**            | `User` → `Frontend`                  | HTTPS (Browser)        | Serves static HTML/JS/CSS web app pages.                            |
 | **Client Query API**          | `Frontend` → `ApiService`            | REST / HTTPS (`GET`)   | Requests topics, valid dates/hours, hourly metrics, and video URLs. |
@@ -131,8 +131,6 @@ The table below summarizes the key external and internal interfaces connecting t
 ## Level 2
 
 ### White Box Frontend
-
-Diagram
 
 ```mermaid
 architecture-beta
@@ -160,14 +158,14 @@ architecture-beta
 
 **Motivation:** We want to keep a static site with client side components, which call the needed api endpoints, so we can easily host it without needing a complex host setup.
 
-| Building Blocks | Description                                                                  |
+| **Building Blocks** | Description                                                                  |
 | :-------------- | :--------------------------------------------------------------------------- |
 | Search Page     | Allows users to autocomplete topics and forwards to the relevant topic pages |
 | Topic Page      | Allows users to view the data for a topic                                    |
 | User            | User using the frontend                                                      |
 | ApiService      | Allows the frontend to fetch data and autocomplete                           |
 
-| Interface    | Description                                                                             |
+| **Interface**    | Description                                                                             |
 | :----------- | :-------------------------------------------------------------------------------------- |
 | Date Picker  | Loads the data for that specific date on the relevant topic                             |
 | Time Slider  | Forwards the video to the relevant timestamp and updates the plot to the time specified |
@@ -177,7 +175,7 @@ architecture-beta
 
 ### White Box ApiService
 
-Diagram
+### White Box ApiService
 
 ```mermaid
 architecture-beta
@@ -192,7 +190,7 @@ architecture-beta
   service s3image (logos:aws-s3) [ImageS3]
   service s3video (logos:aws-s3) [VideoS3]
   service rds (logos:aws-rds) [RDS]
-  service cash (logos:redis) [RedisCloud]
+  service cash (logos:redis) [Redis Cloud]
 
   junction frontendleftjunction
   junction frontendrightjunction
@@ -203,16 +201,16 @@ architecture-beta
 
   frontend:L -- R: frontendleftjunction
   frontend:R -- L: frontendrightjunction
-  frontend:B --> T:fetchdata
+  frontend:B --> T:autocomplete
 
   frontendrightjunction:B --> T:fetchvideo
   fetchvideo:B --> T:s3video
 
-  frontendleftjunction:B --> T:autocomplete
+  frontendleftjunction:B --> T:fetchdata
 
-  autocomplete:B --> T:rds
+  fetchdata:B --> T:rds
 
-  fetchdata:B -- T:fetchdatajunction
+  autocomplete:B -- T:fetchdatajunction
 
   fetchdatajunction:L --> R:rds
   fetchdatajunction:B --> T: cash
@@ -220,23 +218,43 @@ architecture-beta
   addData:B -- T:adddatajunction
 
   adddatajunction:R --> L:rds
-  adddatajunction:L --> R:s3image
+  adddatajunction:B --> T:s3image
 
 
 
 ```
 
-**Motivation:** AWS Lambda Functions are used to
+**Motivation:** AWS Lambda Functions are used to save and fetch data if required. This is a requirement by the customer. Since the autocomplete is the function that is needed most quickly, and most often it is cached. Requesting data itself is not very complicated and a rather simple request that isn't done too often, so it is not cached.
 
-| Building Block | Description |
+| **Building Block** | Description |
 | :------------- | :---------- |
+| Webcams | Webcams upload data to the system every 5 minutes |
+| Frontend | The frontend shows data to the user and fetches it from the ApiService |
+| ImageS3 | This bucket stores images, either compressed or uncompressed |
+| VideoS3 | This bucket stores videos |
+| RDS | This postgres database stores all the weather data |
+| Redis Cloud | This is a cache, which caches Autocomplete data, so that it is available more quickly for users |
+| AutoComplete | autocompletes available topics, so the user can select which one to look at |
+| AddData | Allows webcams to add both image and weather data |
+| FetchVideo | serves weather videos for specified days |
+| FetchData | serves weather data for specified days |
 
-| Interface | Description |
+| **Interface** | Description |
 | :-------- | :---------- |
+| Webcams → AddData | Webcams push image + weather data every 5 minutes (HTTP POST). Only inbound interface of the ApiService from outside the platform. |
+| Frontend → AutoComplete | Frontend requests topic suggestions for autocompletion; response = list of available topics. |
+| Frontend → FetchVideo | Frontend requests weather videos for a specified set of days. |
+| Frontend → FetchData | Frontend requests weather data (measurements/values) for a specified set of days. |
+| FetchData → RDS | Read access to all weather measurement data (Postgres). |
+| FetchVideo → VideoS3 | Read access to stored video objects. |
+| AddData → RDS | Write access: inserts new weather data |
+| AddData → ImageS3 | Write access: stores uploaded webcam images |
+| AutoComplete → RDS | Read access to topic/metadata set when the cache is cold. |
+| AutoComplete → Redis Cloud | Read access to the cached topic list (fast path, cache hit). |
+
+Note on the shared junction: `fetchdatajunction` is drawn between **FetchData**, **RDS** and **Redis Cloud**, and **AutoComplete** attaches to the same junction. So I9/I10 are modelled as data‑layer interfaces used by both AutoComplete and FetchData, not as an AutoComplete → FetchData lambda-to-lambda call.
 
 ### White Box PictureService
-
-Diagram
 
 ```mermaid
 architecture-beta
@@ -244,24 +262,20 @@ architecture-beta
   service s3 (logos:aws-s3) [ImageS3]
 
   picture:R <--> L:s3
-
-
 ```
 
 **Motivation:** The Picture Service takes newly uploaded images from the ImageS3 bucket, compresses the images and then updates them in the bucket. An AWS Lambda Function is used, since the customer requires it. The function is seperate from the ApiService to seperate concerns and more easily update the compression methods, if needed.
 
-| Building Block                 | Description                                                                                                                         |
+| **Building Block**             | Description                                                                                                                         |
 | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
 | ImageS3 bucket                 | stores images. Sends event notifications to the PictureService when a new picture is added to start the function                    |
 | PictureService lambda function | Triggered from the ImageS3 bucket. Takes the image from the bucket, compresses it, then updates the image with the compressed image |
 
-| Interface       | Description                 |
+| **Interface**   | Description                 |
 | :-------------- | :-------------------------- |
 | S3 Notification | Triggers the PictureService |
 
 ### White Box VideoService
-
-Diagram
 
 ```mermaid
 architecture-beta
@@ -273,18 +287,17 @@ architecture-beta
   video:R --> L:s3image
   video:L --> R:s3video
   trigger:B --> T:video
-
 ```
 
 **Motivation:** The Video Service runs daily and creates timelaps videos from the weather pictures for the last full day (depending on the timezone of the images). It runs only once a day, so an aws lambda function is used, since it doesn't require a running server all the time.
 
-| Building Blocks                  | Description                                                                                                                                                                     |
+| **Building Blocks**              | Description                                                                                                                                                                     |
 | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ImageS3 bucket                   | Stores images that need to be formed into a video                                                                                                                               |
 | VideoService aws lambda function | Grabs images for the last full day from the ImageS3 bucket and then creates a video out of them. Adds timestamps to the video for each hour and stores it in the VideoS3 bucket |
 | VideoS3 bucket                   | stores the videos for the full days                                                                                                                                             |
 
-| Interface                | Description                                 |
+| **Interface**            | Description                                 |
 | :----------------------- | :------------------------------------------ |
 | Daily AWS Lambda Trigger | Triggers the function for the last full day |
 
