@@ -135,32 +135,38 @@ The table below summarizes the key external and internal interfaces connecting t
 
 Diagram
 
-Motivation
+**Motivation:** We want to keep a static site with client side components, which call the needed api endpoints, so we can easily host it without needing a complex host setup.
 
-Contained Building Blocks
+| Building Blocks | Description |
+| :--- | :--- |
+| Search Page | Allows users to autocomplete topics and foprwards to the relevant topic pages |
+| Topic Page | Allows users to view the data for a topic |
 
-Interfaces
+| Interface | Description |
+| :--- | :--- |
+| Date Picker | Loads the data for that specific date on the relevant topic |
+| Time Slider | Forwards the video to the relevant timestamp and updates the plot to the time specified 
 
 ### White Box ApiService
 
 Diagram
 
-Motivation
+**Motivation:** AWS Lambda Functions are used to
 
-Contained Building Blocks
+| Building Block | Description |
+| :--- | :--- |
 
-Interfaces
+| Interface | Description |
+| :-- | :-- |
 
 ### White Box PictureService
 
-```m̀ermaid
-  TODO
-```
+Diagram
 
 **Motivation:** The Picture Service takes newly uploaded images from the ImageS3 bucket, compresses the images and then updates them in the bucket. An AWS Lambda Function is used, since the customer requires it. The function is seperate from the ApiService to seperate concerns and more easily update the compression methods, if needed.
 
 | Building Block | Description |
-| :-- | :--- |
+| :--- | :--- |
 | ImageS3 bucket | stores images. Sends event notifications to the PictureService when a new picture is added to start the function |
 | PictureService lambda function | Triggered from the ImageS3 bucket. Takes the image from the bucket, compresses it, then updates the image with the compressed image |
 
@@ -172,11 +178,17 @@ Interfaces
 
 Diagram
 
-Motivation
+**Motivation:** The Video Service runs daily and creates timelaps videos from the weather pictures for the last full day (depending on the timezone of the images). It runs only once a day, so an aws lambda function is used, since it doesn't require a running server all the time.
 
-Contained Building Blocks
+| Building Blocks | Description |
+| :--- | :--- |
+| ImageS3 bucket | Stores images that need to be formed into a video |
+| VideoService aws lambda function | Grabs images for the last full day from the ImageS3 bucket and then creates a video out of them. Adds timestamps to the video for each hour and stores it in the VideoS3 bucket |
+| VideoS3 bucket | stores the videos for the full days |
 
-Interfaces
+| Interface | Description |
+| :--- | :--- |
+| Daily AWS Lambda Trigger | Triggers the function for the last full day |
 
 
 
