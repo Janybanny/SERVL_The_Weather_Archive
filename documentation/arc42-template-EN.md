@@ -80,7 +80,7 @@ architecture-beta
   junctioncenter:R --> L:postgresdb
   junctioncenter:B --> T:s3video
 
-  picture:R <--> L:s3image
+  picture:R --> L:s3image
 
   video:T --> B:s3image
   video:R --> L:s3video
@@ -106,10 +106,9 @@ Contained Building Blocks
 | **Webcams** | External System | Cameras deployed across cities that send images and weather metadata (temperature, humidity, air pressure, timestamp) every 5 minutes via a REST API. |
 | **Frontend** | Web Application (HTML, JS, CSS on AWS) | Provides the user interface, including a landing page with search as well as a detail view featuring a video player, weather data plot, date picker, and hour slider. |
 | **ApiService** | AWS Lambda (with API Gateway) | Central REST interface that authenticates webcams via API key, ingests images and metadata, and delivers topics, metadata, and video links to the frontend. |
-| **PictureService** | AWS Lambda (Event-driven) | Asynchronously processes newly uploaded raw images, compresses/resizes them to a smaller footprint, and stores the compressed output in S3. |
-| **VideoService** | AWS Lambda (Scheduled / EventBridge) | Runs on a recurring schedule, reads the compressed images and metadata, renders a browser-compatible video per time window/topic, and stores the resulting video. |
-| **UncompressedS3** | AWS S3 Bucket | Object storage for original, high-resolution raw images uploaded by webcams through the `ApiService`. |
-| **CompressedS3** | AWS S3 Bucket | Object storage for compressed images produced by `PictureService`, which serve as inputs for video rendering. |
+| **PictureService** | AWS Lambda (Event-driven) | Asynchronously retrieves newly uploaded raw images, compresses/resizes them, saves the compressed images back to `ImageS3`, and deletes the original raw images. |
+| **VideoService** | AWS Lambda (Scheduled / EventBridge) | Runs on a recurring schedule, reads compressed images and metadata, renders a browser-compatible video per time window/topic, and stores the resulting video. |
+| **ImageS3** | AWS S3 Bucket | Single object storage bucket for webcam images, holding raw uploads prior to processing and compressed images used as inputs for video rendering. |
 | **VideoS3** | AWS S3 Bucket | Object storage for rendered time-lapse videos retrieved by `ApiService` for delivery to the frontend. |
 | **MetadataDB** | AWS RDS (PostgreSQL) | Relational database storing all metadata (weather values, timestamps, topics/cities, storage paths for images/videos, and processing state). |
 | **Cache** | Redis Cloud (Redis) | In-memory cache storing frequently requested results (topics and time ranges) to improve response times. |
@@ -123,11 +122,11 @@ The table below summarizes the key external and internal interfaces connecting t
 | **User UI Access** | `User` → `Frontend` | HTTPS (Browser) | Serves static HTML/JS/CSS web app pages. |
 | **Client Query API** | `Frontend` → `ApiService` | REST / HTTPS (`GET`) | Requests topics, valid dates/hours, hourly metrics, and video URLs. |
 | **Webcam Ingestion API** | `Webcams` → `ApiService` | REST / HTTPS (`POST`) | Sends image, city, timestamp, and weather data with API key. |
-| **Raw Image & Video Storage** | `ApiService` → `UncompressedS3` / `VideoS3` | AWS SDK (S3) | Uploads raw images and retrieves rendered video URLs. |
+| **Image & Video Storage** | `ApiService` → `ImageS3` / `VideoS3` | AWS SDK (S3) | Uploads raw images and retrieves rendered video URLs. |
 | **Metadata Persistence** | `ApiService` → `MetadataDB` | SQL / TCP (PostgreSQL) | Writes weather records and queries historical time-series data. |
 | **Response Caching** | `ApiService` → `Cache` | Redis Protocol (TLS) | Reads/writes cached JSON responses keyed by city and timeframe. |
-| **Image Compression Trigger** | `UncompressedS3` → `PictureService` | S3 ObjectCreated Event | Receives S3 key, compresses image, saves to `CompressedS3`. |
-| **Scheduled Video Rendering** | `EventBridge` → `VideoService` | Cron / Rate Schedule | Renders unprocessed `CompressedS3` images into video on `VideoS3`. |
+| **Image Compression Trigger** | `ImageS3` → `PictureService` | S3 ObjectCreated Event | Compresses image, resaves to `ImageS3`, deletes original image. |
+| **Scheduled Video Rendering** | `EventBridge` → `VideoService` | Cron / Rate Schedule | Renders unprocessed `ImageS3` images into video on `VideoS3`. |
 
 
 ## Level 2
