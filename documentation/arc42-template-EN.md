@@ -59,7 +59,7 @@ The diagram below illustrates the high-level building blocks and data flows of T
 architecture-beta
   group aws(cloud)[AWS]
 
-    service frontend(internet)[Frontend] in aws
+    service frontend(mdi:application-outline)[Frontend] in aws
     service api(logos:aws-lambda)[ApiService] in aws
     service picture(logos:aws-lambda)[PictureService] in aws
     service video(logos:aws-lambda)[VideoService] in aws
@@ -136,9 +136,9 @@ Diagram
 
 ```mermaid
 architecture-beta
-  group frontend(cloud)[Frontend]
-    service search (internet) [Search Page] in frontend
-    service topic (internet) [Topic Page] in frontend
+  group frontend(mdi:application-outline)[Frontend]
+    service search (mdi:application-outline) [Search Page] in frontend
+    service topic (mdi:application-outline) [Topic Page] in frontend
 
 
   service api (logos:aws-lambda) [ApiService]
@@ -175,6 +175,49 @@ architecture-beta
 Diagram
 
 ```mermaid
+architecture-beta
+  group api(logos:aws-lambda)[ApiSerice]
+    service autocomplete (logos:aws-lambda) [AutoComplete] in api
+    service addData (logos:aws-lambda) [AddData] in api
+    service fetchvideo (logos:aws-lambda) [FetchVideo] in api
+    service fetchdata (logos:aws-lambda) [FetchData] in api
+
+  service webcams (mdi:webcam) [Webcams]
+  service frontend (mdi:application-outline) [Frontend]
+  service s3image (logos:aws-s3) [ImageS3]
+  service s3video (logos:aws-s3) [VideoS3]
+  service rds (logos:aws-rds) [RDS]
+  service cash (logos:redis) [RedisCloud]
+
+  junction frontendleftjunction
+  junction frontendrightjunction
+  junction fetchdatajunction
+  junction adddatajunction
+
+  webcams:B --> T:addData
+
+  frontend:L -- R: frontendleftjunction
+  frontend:R -- L: frontendrightjunction
+  frontend:B --> T:fetchdata
+
+  frontendrightjunction:B --> T:fetchvideo
+  fetchvideo:B --> T:s3video
+
+  frontendleftjunction:B --> T:autocomplete
+
+  autocomplete:B --> T:rds
+
+  fetchdata:B -- T:fetchdatajunction
+
+  fetchdatajunction:L --> R:rds
+  fetchdatajunction:B --> T: cash
+
+  addData:B -- T:adddatajunction
+
+  adddatajunction:R --> L:rds
+  adddatajunction:L --> R:s3image
+
+
 
 ```
 
@@ -191,6 +234,12 @@ Diagram
 Diagram
 
 ```mermaid
+architecture-beta
+  service picture (logos:aws-lambda) [PictureService]
+  service s3 (logos:aws-s3) [ImageS3]
+
+  picture:R <--> L:s3
+
 
 ```
 
@@ -210,6 +259,15 @@ Diagram
 Diagram
 
 ```mermaid
+architecture-beta
+  service trigger (mdi:clock-time-three) [Trigger]
+  service video (logos:aws-lambda) [VideoService]
+  service s3image (logos:aws-s3) [ImageS3]
+  service s3video (logos:aws-s3) [VideoS3]
+
+  video:R --> L:s3image
+  video:L --> R:s3video
+  trigger:B --> T:video
 
 ```
 
