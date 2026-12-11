@@ -51,6 +51,7 @@ contributors. See <https://arc42.org>.
 # Building Block View
 
 ## Whitebox Overall System
+The diagram below illustrates the high-level building blocks and data flows of The Weather Archive across AWS, Redis Cloud, and external clients.
 
 ```mermaid
 
@@ -94,25 +95,41 @@ architecture-beta
 
 ```
 
-| Baustein (Name im Diagramm) | Typ / Technologie | Verantwortung & Beschreibung |
-| :--- | :--- | :--- |
-| **User** | Externer Akteur | Endnutzer, der über einen Webbrowser auf das Wetterarchiv zugreift, nach Städten  sucht sowie Videos und Wetter-Plots für bestimmte Tage/Stunden einsieht. |
-| **Webcams** | Externes System | Kameras in Städten, die alle 5 Minuten Bilder und Wetter-Metadaten (Temperatur, Luftfeuchtigkeit, Luftdruck, Zeitstempel) via REST-API senden. |
-| **Frontend** | Web-Applikation (HTML, JS, CSS auf AWS) | Stellt die Benutzeroberfläche bereit: Startseite mit Suche und Autocomplete-Auswahl sowie Detailansicht mit Video-Player, Wetterdaten-Plot, Date-Picker und Stunden-Slider. |
-| **ApiService** | AWS Lambda (inkl. API Gateway) | Zentrale REST-Schnittstelle: Authentifiziert Webcams (API-Key), nimmt Bilder und Metadaten entgegen, prüft vor DB-Zugriffen den Redis-Cache und liefert Topics, Metadaten sowie Video-Links an das Frontend. |
-| **PictureService** | AWS Lambda (Event-gesteuert) | Verarbeitet neu hochgeladene Rohbilder asynchron, komprimiert/skaliert sie auf eine kleinere Dateigröße und speichert das Ergebnis im komprimierten Bucket. |
-| **VideoService** | AWS Lambda (Zeitgesteuert / EventBridge) | Läuft periodisch nach Zeitplan, liest noch nicht verarbeitete Bilder/Metadaten aus, rendert daraus ein browsertaugliches Video pro Zeitraum/Topic und legt es ab. |
-| **UncompressedS3** | AWS S3 Bucket | Objektspeicher für die ursprünglichen, hochauflösenden Rohbilder, die von den Webcams über den `ApiService` hochgeladen werden. |
-| **CompressedS3** | AWS S3 Bucket | Objektspeicher für die vom `PictureService` komprimierten Bilder, die anschließend als Grundlage für das Video-Rendering dienen. |
-| **VideoS3** | AWS S3 Bucket | Objektspeicher für die fertigen, gerenderten Zeitraffer-Videos, auf die der `ApiService` für die Auslieferung an das Frontend zugreift. |
-| **MetadataDB** | AWS RDS (PostgreSQL) | Relationale Datenbank zur Speicherung aller Metadaten (Wetterwerte, Zeitstempel, Topics/Städte, Speicherpfade der Bilder/Videos sowie Verarbeitungsstatus). |
-| **Cache** | Redis Cloud (Redis) | In-Memory-Cache zur Zwischenspeicherung häufig abgefragter Ergebnisse (Topics und Zeitfenster), um Zugriffe auf die `MetadataDB` zu reduzieren und Antwortzeiten zu beschleunigen. |
 
 Motivation
 
+As a student team building The Weather Archive, we are developing a serverless web application that turns 5-minute webcam snapshots and weather data into an accessible archive of time-lapse videos and hourly plots.
+
 Contained Building Blocks
 
+| Building Block (Diagram Name) | Type / Technology | Responsibility & Description |
+| :--- | :--- | :--- |
+| **User** | External Actor | End user accessing the weather archive in a web browser to search for cities and view time-lapse videos and weather plots for selected dates and hours. |
+| **Webcams** | External System | Cameras deployed across cities that send images and weather metadata (temperature, humidity, air pressure, timestamp) every 5 minutes via a REST API. |
+| **Frontend** | Web Application (HTML, JS, CSS on AWS) | Provides the user interface, including a landing page with search as well as a detail view featuring a video player, weather data plot, date picker, and hour slider. |
+| **ApiService** | AWS Lambda (with API Gateway) | Central REST interface that authenticates webcams via API key, ingests images and metadata, and delivers topics, metadata, and video links to the frontend. |
+| **PictureService** | AWS Lambda (Event-driven) | Asynchronously processes newly uploaded raw images, compresses/resizes them to a smaller footprint, and stores the compressed output in S3. |
+| **VideoService** | AWS Lambda (Scheduled / EventBridge) | Runs on a recurring schedule, reads the compressed images and metadata, renders a browser-compatible video per time window/topic, and stores the resulting video. |
+| **UncompressedS3** | AWS S3 Bucket | Object storage for original, high-resolution raw images uploaded by webcams through the `ApiService`. |
+| **CompressedS3** | AWS S3 Bucket | Object storage for compressed images produced by `PictureService`, which serve as inputs for video rendering. |
+| **VideoS3** | AWS S3 Bucket | Object storage for rendered time-lapse videos retrieved by `ApiService` for delivery to the frontend. |
+| **MetadataDB** | AWS RDS (PostgreSQL) | Relational database storing all metadata (weather values, timestamps, topics/cities, storage paths for images/videos, and processing state). |
+| **Cache** | Redis Cloud (Redis) | In-memory cache storing frequently requested results (topics and time ranges) to improve response times. |
+
 Interfaces
+
+The table below summarizes the key external and internal interfaces connecting the building blocks of The Weather Archive:
+
+| Interface | Source → Target | Protocol / Trigger | Payload & Contract |
+| :--- | :--- | :--- | :--- |
+| **User UI Access** | `User` → `Frontend` | HTTPS (Browser) | Serves static HTML/JS/CSS web app pages. |
+| **Client Query API** | `Frontend` → `ApiService` | REST / HTTPS (`GET`) | Requests topics, valid dates/hours, hourly metrics, and video URLs. |
+| **Webcam Ingestion API** | `Webcams` → `ApiService` | REST / HTTPS (`POST`) | Sends image, city, timestamp, and weather data with API key. |
+| **Raw Image & Video Storage** | `ApiService` → `UncompressedS3` / `VideoS3` | AWS SDK (S3) | Uploads raw images and retrieves rendered video URLs. |
+| **Metadata Persistence** | `ApiService` → `MetadataDB` | SQL / TCP (PostgreSQL) | Writes weather records and queries historical time-series data. |
+| **Response Caching** | `ApiService` → `Cache` | Redis Protocol (TLS) | Reads/writes cached JSON responses keyed by city and timeframe. |
+| **Image Compression Trigger** | `UncompressedS3` → `PictureService` | S3 ObjectCreated Event | Receives S3 key, compresses image, saves to `CompressedS3`. |
+| **Scheduled Video Rendering** | `EventBridge` → `VideoService` | Cron / Rate Schedule | Renders unprocessed `CompressedS3` images into video on `VideoS3`. |
 
 
 ## Level 2
