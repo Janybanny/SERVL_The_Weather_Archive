@@ -153,13 +153,20 @@ Interfaces
 
 ### White Box PictureService
 
-Diagram
+```m̀ermaid
+  TODO
+```
 
-Motivation
+**Motivation:** The Picture Service takes newly uploaded images from the ImageS3 bucket, compresses the images and then updates them in the bucket. An AWS Lambda Function is used, since the customer requires it. The function is seperate from the ApiService to seperate concerns and more easily update the compression methods, if needed.
 
-Contained Building Blocks
+| Building Block | Description |
+| :-- | :--- |
+| ImageS3 bucket | stores images. Sends event notifications to the PictureService when a new picture is added to start the function |
+| PictureService lambda function | Triggered from the ImageS3 bucket. Takes the image from the bucket, compresses it, then updates the image with the compressed image |
 
-Interfaces
+| Interface | Description |
+| :-- | :-- |
+| S3 Notification | Triggers the PictureService |
 
 ### White Box VideoService
 
