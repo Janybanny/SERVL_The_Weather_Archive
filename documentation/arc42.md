@@ -118,8 +118,7 @@ The APIService follows the **cache-aside** pattern. It reads from Redis Cloud fi
 | **Reliability**     | Lost images or failed videos must be retryable    | Async invocations with retries and a dead-letter queue, idempotent processing (image ↔ video mapping)                                            |
 | **Usability**       | Simple, Google-like operation                     | Only valid topics, dates, and hours can be selected. Human-readable error messages for users, meaningful HTTP status codes for webcams                     |
 | **Maintainability** | Small team, clear structure                       | One language (C#), one Lambda per responsibility, shared library for data access, Infrastructure as Code                                                   |
-| **Cost efficiency** | Archive grows continuously                        | Pay-per-use serverless, compression reduces storage and traffic                                    
-|
+| **Cost efficiency** | Archive grows continuously                        | Pay-per-use serverless, compression reduces storage and traffic                                    |
 
 ## Key Decisions and Open Points
 
